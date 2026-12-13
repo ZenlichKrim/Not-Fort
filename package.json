@@ -87,6 +87,7 @@
       "icon": "build/icon.ico"
     },
     "nsis": {
+      "buildUniversalInstaller": false,
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,
