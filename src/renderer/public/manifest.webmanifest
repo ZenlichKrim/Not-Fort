@@ -1,0 +1,24 @@
+{
+  "name": "Not-Fort — блокнот",
+  "short_name": "Not-Fort",
+  "description": "Минималистичный блочный блокнот: заметки, доски, рисунки и сложные задачи.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#14151a",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Новая заметка", "url": "./?new=note" },
+    { "name": "Новая доска", "url": "./?new=board" }
+  ]
+}

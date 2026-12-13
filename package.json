@@ -1,0 +1,134 @@
+{
+  "name": "not-fort",
+  "productName": "Not-Fort",
+  "version": "1.1.0",
+  "description": "Not-Fort — минималистичный блочный блокнот для заметок, досок, рисунков и сложных задач",
+  "author": {
+    "name": "ZenlichKrim",
+    "email": "zenlichkrim@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/ZenlichKrim/Not-Fort",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZenlichKrim/Not-Fort.git"
+  },
+  "main": "src/main/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "build:renderer": "node scripts/build.js",
+    "build:web": "node scripts/build.js --web",
+    "start": "npm run build:renderer && electron .",
+    "dev": "node scripts/dev.js",
+    "serve:web": "node scripts/serve-web.js",
+    "test": "node scripts/build.js >/dev/null 2>&1 && node --test test/*.test.mjs",
+    "dist": "npm run build:renderer && electron-builder",
+    "dist:win": "npm run build:renderer && electron-builder --win",
+    "dist:mac": "npm run build:renderer && electron-builder --mac",
+    "dist:linux": "npm run build:renderer && electron-builder --linux"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-code-block-lowlight": "3.35.2",
+    "@tiptap/extension-drag-handle": "3.35.2",
+    "@tiptap/extension-highlight": "3.35.2",
+    "@tiptap/extension-image": "3.35.2",
+    "@tiptap/extension-link": "3.35.2",
+    "@tiptap/extension-table": "3.35.2",
+    "@tiptap/extension-table-cell": "3.35.2",
+    "@tiptap/extension-table-header": "3.35.2",
+    "@tiptap/extension-table-row": "3.35.2",
+    "@tiptap/extension-task-item": "3.35.2",
+    "@tiptap/extension-task-list": "3.35.2",
+    "@tiptap/extension-text-align": "3.35.2",
+    "@tiptap/extension-text-style": "3.35.2",
+    "@tiptap/extension-underline": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "@tiptap/suggestion": "3.35.2",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "jsdom": "^25.0.1",
+    "katex": "0.19.1",
+    "lowlight": "3.3.0",
+    "marked": "18.4.1",
+    "turndown": "7.2.5"
+  },
+  "build": {
+    "appId": "com.zenlichkrim.notfort",
+    "productName": "Not-Fort",
+    "artifactName": "Not-Fort-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "src/main/**/*",
+      "src/preload/**/*",
+      "src/renderer-dist/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Not-Fort",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Not-Fort-Setup-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "darkModeSupport": true
+    },
+    "dmg": {
+      "title": "Not-Fort ${version}",
+      "artifactName": "Not-Fort-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "icon": "build/icon.png",
+      "synopsis": "Минималистичный блочный блокнот",
+      "maintainer": "ZenlichKrim <zenlichkrim@users.noreply.github.com>"
+    },
+    "asarUnpack": [],
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ]
+  }
+}
