@@ -260,8 +260,17 @@ export function icon(name, size = 16, extraClass = '') {
 }
 
 function pathToSvg(d) {
-  // Support multiple subpaths separated by "M" — one <path> handles them all.
-  return `<path d="${d}"/>`;
+  // Lucide-style dot glyphs ("M5 12h.01") draw a zero-length stroke that is
+  // nearly invisible at UI sizes — render them as tiny filled circles instead.
+  const hasDots = /M\s*[-\d.]+\s+[-\d.]+\s*h\s*\.?01/.test(String(d));
+  if (!hasDots) return `<path d="${d}"/>`;
+  const dots = [];
+  const cleaned = String(d).replace(/M\s*([-\d.]+)\s+([-\d.]+)\s*h\s*\.?01/g, (_, x, y) => {
+    dots.push(`<circle cx="${x}" cy="${y}" r="1.4" fill="currentColor" stroke="none"/>`);
+    return '';
+  });
+  const rest = cleaned.trim() ? `<path d="${cleaned}"/>` : '';
+  return rest + dots.join('');
 }
 
 /** Insert (or replace) the icon inside a host element. */

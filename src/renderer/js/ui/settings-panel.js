@@ -4,6 +4,7 @@
 import { openDialog, toast, confirmDialog } from './dialogs.js';
 import { loadSettings, saveSettings, resetSettings, resolveTheme } from '../lib/settings.js';
 import { formatBytes } from '../lib/utils.js';
+import { icon } from '../icons.js';
 
 export function openSettings({ store, app, onChange } = {}) {
   const s = loadSettings();
@@ -14,11 +15,11 @@ export function openSettings({ store, app, onChange } = {}) {
     body: `
       <div class="settings-layout">
         <nav class="settings-nav">
-          <button class="active" data-sec="look">🧭 Вид</button>
-          <button data-sec="editor">✍️ Редактор</button>
-          <button data-sec="data">💾 Данные</button>
-          <button data-sec="security">🔒 Защита</button>
-          <button data-sec="about">ℹ️ О приложении</button>
+          <button class="active" data-sec="look">Вид</button>
+          <button data-sec="editor">Редактор</button>
+          <button data-sec="data">Данные</button>
+          <button data-sec="security">Защита</button>
+          <button data-sec="about">О приложении</button>
         </nav>
         <div class="settings-body">
           <section data-sec="look">
@@ -88,7 +89,7 @@ export function openSettings({ store, app, onChange } = {}) {
             <button class="btn" data-act="encrypted-backup">Шифрованная копия…</button>
           </section>
           <section data-sec="about" hidden>
-            <div class="about-mark">✳</div>
+            <div class="about-mark">${icon('note', 28)}</div>
             <h3>Not-Fort <small>${escape(app?.version || '1.0.0')}</small></h3>
             <p>Минималистичный блокнот для заметок, досок, рисунков и сложных задач.<br>Сделан, чтобы думать спокойно.</p>
             <div class="info-row"><span>Платформа</span><b>${escape(app?.platform || 'web')}</b></div>

@@ -9,8 +9,17 @@ const mod = await import('data:text/javascript,' + encodeURIComponent(body + '\n
 test('every icon path is well-formed', () => {
   for (const name of mod.IconNames) {
     const svg = mod.icon(name, 16);
-    assert.match(svg, /^<svg[^>]*><path d="[^"]+"\/><\/svg>$/, name);
+    // Either a plain path, or path + dot circles (Lucide "h.01" glyphs).
+    assert.match(svg, /^<svg[^>]*>(<path d="[^"]+"\/>|<circle [^>]+\/>)+<\/svg>$/, name);
     assert.doesNotMatch(svg, /undefined|NaN/, name);
+  }
+});
+
+test('dot glyphs render as visible circles, not invisible hairlines', () => {
+  for (const name of ['more', 'dots', 'grip', 'list', 'grid-dots']) {
+    const svg = mod.icon(name, 14);
+    assert.match(svg, /<circle [^>]*r="1\.4"[^>]*fill="currentColor"/, `${name} should have filled dots`);
+    assert.doesNotMatch(svg, /h\.01/, `${name} should not keep zero-length strokes`);
   }
 });
 

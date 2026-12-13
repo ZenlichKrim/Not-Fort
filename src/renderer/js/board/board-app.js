@@ -192,7 +192,7 @@ export function mountBoardApp(host, {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const dark = document.documentElement.dataset.theme === 'dark';
-    ctx.fillStyle = dark ? '#101113' : '#fcfcfd';
+    ctx.fillStyle = dark ? '#101113' : '#ffffff';
     ctx.fillRect(0, 0, w, h);
     if (!state.view.grid) return;
     const { x, y, zoom } = state.view;
@@ -1057,6 +1057,9 @@ export function mountBoardApp(host, {
     destroy() {
       document.removeEventListener('keydown', keyHandler);
       document.removeEventListener('keyup', keyUpHandler);
+      document.removeEventListener('nf:theme', onTheme);
+      window.removeEventListener('resize', onResize);
+      ro.disconnect();
       saveDebounced.flush?.();
     }
   };
@@ -1065,7 +1068,10 @@ export function mountBoardApp(host, {
   load();
   const ro = new ResizeObserver(() => { drawBackground(); render(); });
   ro.observe(stage);
-  window.addEventListener('resize', () => { drawBackground(); render(); });
+  const onResize = () => { drawBackground(); render(); };
+  const onTheme = () => { window.requestAnimationFrame(() => { if (stage.clientWidth && stage.clientHeight) { drawBackground(); render(); } }); };
+  window.addEventListener('resize', onResize);
+  document.addEventListener('nf:theme', onTheme);
   host._boardApp = api;
   return api;
 

@@ -44,7 +44,7 @@ export function createEditor({ mount, content, storage }) {
   const editor = new Editor({
     element: mount,
     content: content || { type: 'doc', content: [{ type: 'paragraph' }] },
-    autofocus: 'end',
+    autofocus: 'start',
     extensions: [
       StarterKit.configure({
         codeBlock: false,

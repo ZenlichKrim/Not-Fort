@@ -91,7 +91,7 @@ export function mountSidebar({ store, settings, onOpen, onNew, onRefresh, getCur
     }
     noteList.innerHTML = sorted.map(n => `
       <div class="note-row ${n.id === getCurrentId() ? 'active' : ''}" data-id="${n.id}" tabindex="0">
-        <span class="nr-emoji">${n.emoji || (n.kind === 'board' ? '🧩' : '📝')}</span>
+        <span class="nr-emoji">${n.emoji || icon(n.kind === 'board' ? 'board' : 'note', 14)}</span>
         <span class="nr-body">
           <span class="nr-title">${escapeHtml(n.title || 'Без названия')}</span>
           <span class="nr-preview">${escapeHtml(trim(n.preview, 60)) || (n.kind === 'board' ? 'Доска' : 'Пустая заметка')}</span>
@@ -164,7 +164,7 @@ export function mountSidebar({ store, settings, onOpen, onNew, onRefresh, getCur
       <div class="notes-empty trash-note">${items.length ? '' : 'Корзина пуста'}</div>
       ${items.map(t => `
         <div class="note-row trash-row ${t.id === getCurrentId() ? 'active' : ''}">
-          <span class="nr-emoji">${t.emoji || '📝'}</span>
+          <span class="nr-emoji">${t.emoji || icon('note', 14)}</span>
           <span class="nr-body"><span class="nr-title">${escapeHtml(t.title || 'Без названия')}</span>
           <span class="nr-preview">удалена ${formatDate(t.deletedAt)}</span></span>
           <button class="nr-restore" title="Восстановить">↺</button>

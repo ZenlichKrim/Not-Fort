@@ -19,6 +19,7 @@ import { BUILTIN_TEMPLATES, templateDoc } from './lib/templates.js';
 import { defaultBoard } from './lib/store.js';
 import { mountBoardApp } from './board/board-app.js';
 import { formatDate, plural, escapeHtml, countWords, firstLine, uid } from './lib/utils.js';
+import { icon } from './icons.js';
 import { plainTextFrom } from './lib/utils.js';
 
 export const isWeb = typeof __WEB__ !== 'undefined' && __WEB__;
@@ -150,7 +151,7 @@ function wireChrome() {
     const emoji = await pickEmoji(state.current.emoji);
     if (emoji === null) return;
     state.current.emoji = emoji;
-    els.emoji.textContent = emoji || '📝';
+    els.emoji.innerHTML = emoji ? escapeHtml(emoji) : icon('note', 22);
     scheduleSave();
     state.sidebar?.refresh();
   });
@@ -320,15 +321,22 @@ function showNote(note) {
   els.noteView.classList.remove('hidden');
   destroyBoard();
 
+  // Quiet cross-fade so switching notes never feels like a hard cut.
+  els.noteView.classList.remove('note-switch');
+  void els.noteView.offsetWidth;
+  els.noteView.classList.add('note-switch');
+
   els.title.value = note.title || '';
   els.title.placeholder = 'Без названия';
-  els.emoji.textContent = note.emoji || '📝';
+  els.emoji.innerHTML = note.emoji ? escapeHtml(note.emoji) : icon('note', 22);
   paintPin();
   state.titlebar?.setCrumb(note.title || 'Без названия', folderLabel(note.folderId));
   updateMetaLine();
 
   const doc = note.content || { type: 'doc', content: [{ type: 'paragraph' }] };
   mountEditor(doc);
+  // Always start reading from the top of a freshly opened note.
+  if (els.editorScroll) els.editorScroll.scrollTop = 0;
   state.inspector?.setNote(note);
   setTimeout(() => { autofocusTitleIfEmpty(note); }, 30);
 }
@@ -945,7 +953,7 @@ async function seedWelcome() {
     kind: 'note',
     folderId: 'inbox',
     title: 'Добро пожаловать в Not-Fort',
-    emoji: '✳️',
+    emoji: '',
     content: {
       type: 'doc',
       content: [
@@ -965,27 +973,9 @@ async function seedWelcome() {
         { type: 'mathBlock', attrs: { latex: 'E = mc^2' } },
         { type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'const answer = 6 * 7;\nconsole.log(answer);' }] },
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Доска прямо в заметке' }] },
-        { type: 'boardEmbed', attrs: { boardId: '', title: 'Моя первая доска', height: 480 } },
+        { type: 'boardEmbed', attrs: { boardId: '', title: 'Моя первая доска', height: 360 } },
         { type: 'horizontalRule' },
         { type: 'paragraph', content: [{ type: 'text', text: 'Сочетания клавиш: Ctrl+K — поиск, Ctrl+P — быстрый переход, Ctrl+/ — справка.' }] }
-      ]
-    }
-  });
-  await state.store.create({
-    kind: 'note', folderId: 'inbox', title: 'Как пользоваться Not-Fort', emoji: '📘',
-    content: {
-      type: 'doc',
-      content: [
-        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Как пользоваться Not-Fort' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Три панели: слева — заметки и папки, центр — текст, справа — структура, связи и статистика.' }] },
-        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Быстрый старт' }] },
-        { type: 'orderedList', content: [
-          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Нажмите Ctrl+N — новая заметка.' }] }] },
-          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'В пустой строке наберите «/», чтобы вставить любой блок.' }] }] },
-          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Ctrl+Shift+N — новая доска с холстом.' }] }] },
-          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Ctrl+K — поиск по всем текстам; Ctrl+P — быстрый переход.' }] }] }
-        ]},
-        { type: 'callout', attrs: { tone: 'focus' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Совет: двойной клик по пустому месту на доске создаёт стикер. Пробел — «рука» для перемещения холста.' }] }] }
       ]
     }
   });
