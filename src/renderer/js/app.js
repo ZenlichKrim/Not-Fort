@@ -375,10 +375,12 @@ function showNote(note) {
   els.emoji.innerHTML = note.emoji ? escapeHtml(note.emoji) : icon('note', 22);
   paintPin();
   state.titlebar?.setCrumb(note.title || 'Без названия', folderLabel(note.folderId));
-  updateMetaLine();
 
   const doc = note.content || { type: 'doc', content: [{ type: 'paragraph' }] };
   mountEditor(doc);
+  // After the editor is mounted: otherwise the word count comes from the
+  // previous note's editor instance and a fresh note shows stale stats.
+  updateMetaLine();
   // Always start reading from the top of a freshly opened note.
   if (els.editorScroll) els.editorScroll.scrollTop = 0;
   state.inspector?.setNote(note);
