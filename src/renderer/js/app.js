@@ -417,7 +417,7 @@ async function flushSave() {
   if (note.kind !== 'board' && state.editor) {
     note.content = state.editor.getJSON();
     note.words = countWords(plainTextFrom(note.content));
-    note.preview = buildPreview(note.content);
+    note.preview = buildPreview(note.content, note.title);
   } else if (note.kind === 'board') {
     note.preview = `${note.board?.elements?.length || 0} элементов`;
   }
@@ -450,9 +450,12 @@ function updateMetaLine() {
   els.words.textContent = `${words} ${plural(words, 'слово', 'слова', 'слов')}`;
 }
 
-function buildPreview(json) {
-  const text = plainTextFrom(json).replace(/\s+/g, ' ').trim();
-  return text.slice(0, 160);
+function buildPreview(json, title = '') {
+  const full = plainTextFrom(json).replace(/\s+/g, ' ').trim();
+  // Skip the leading H1 if it just repeats the note title — the row already shows it.
+  const head = String(title || '').trim().toLowerCase();
+  const body = head && full.toLowerCase().startsWith(head) ? full.slice(head.length).trim() : full;
+  return (body || full).slice(0, 160);
 }
 
 function updateHistoryHash(id) {
