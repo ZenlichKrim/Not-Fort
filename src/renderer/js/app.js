@@ -85,11 +85,15 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   const openId = params.get('note') || state.settings.lastNoteId;
 
-  if (state.store.notes.length === 0 && !state.decoy && !isWeb) {
+  // Seed the welcome content on a fresh workspace. In the web demo a blank
+  // slate would look broken, so it seeds too (localStorage only).
+  if (state.store.notes.length === 0 && !state.decoy) {
     await seedWelcome();
   }
   const exists = openId && state.store.getMeta(openId);
-  await openById(exists ? openId : newestId(), { restore: !openId });
+  const targetId = exists ? openId : await newestId();
+  if (!targetId) { showEmptyState(); return; }
+  await openById(targetId, { restore: !openId });
   restoreSidebarState();
   state.sidebar?.refresh();
   autoGrowTitle();
