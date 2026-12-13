@@ -35,13 +35,26 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - run: npm run build:web
       - run: touch src/renderer-dist/.nojekyll
+      # Pages has to be switched on once in Settings -> Pages -> Source: "GitHub
+      # Actions". Creating the site needs repo-admin rights that GITHUB_TOKEN
+      # does not have, so detect it instead of failing the default branch.
+      - id: pages
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$code" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is off — open Settings → Pages → Source: GitHub Actions, then re-run."
+          fi
       - uses: actions/configure-pages@v5
-        with:
-          # Turn Pages on for this repo the first time the workflow runs, so the
-          # phone build has a public URL without any manual settings step.
-          enablement: true
+        if: steps.pages.outputs.enabled == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.enabled == 'true'
         with:
           path: src/renderer-dist
       - id: deployment
         uses: actions/deploy-pages@v4
+        if: steps.pages.outputs.enabled == 'true'
