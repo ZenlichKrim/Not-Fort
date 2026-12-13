@@ -40,6 +40,16 @@ function writeSettings(patch) {
   const s = { ...readSettings(), ...patch };
   try { fs.writeFileSync(settingsPath(), JSON.stringify(s, null, 2)); } catch {}
   return s;
+
+}
+/** Directory the user picked for cloud sync (persisted in app settings). */
+function syncDir() {
+  const configured = readSettings().syncFolder;
+  if (!configured) throw new Error('Папка синхронизации не выбрана');
+  return configured;
+}
+function safeName(name) {
+  return String(name || 'vault.json').replace(/[^a-zA-Z0-9._-]/g, '_');
 }
 
 // ---------- window ----------
@@ -315,6 +325,37 @@ const handlers = {
     if (r.canceled || !r.filePath) return { saved: false };
     await fsp.writeFile(r.filePath, encoding === 'base64' ? Buffer.from(data, 'base64') : data);
     return { saved: true, path: r.filePath };
+  },
+  // Sync folder: a directory the OS already mirrors (Drive/OneDrive/iCloud).
+  'app:set-sync-folder': (_e, dir) => { writeSettings({ syncFolder: dir || '' }); return true; },
+  'sync:pick-folder': async () => {
+    const r = await dialog.showOpenDialog(mainWindow, {
+      title: 'Выберите папку со синхронизацией',
+      properties: ['openDirectory', 'createDirectory']
+    });
+    return r.canceled ? null : { path: r.filePaths[0] };
+  },
+  'sync:read': async (_e, { name }) => {
+    const dir = syncDir();
+    const file = path.join(dir, safeName(name));
+    try {
+      return { data: await fsp.readFile(file, 'utf8') };
+    } catch (e) {
+      return { error: e.code === 'ENOENT' ? 'missing' : e.message };
+    }
+  },
+  'sync:write': async (_e, { name, data }) => {
+    const dir = syncDir();
+    const file = path.join(dir, safeName(name));
+    try {
+      await fsp.mkdir(dir, { recursive: true });
+      const tmp = file + '.tmp';
+      await fsp.writeFile(tmp, data, 'utf8');
+      await fsp.rename(tmp, file);   // atomic-ish replace
+      return { ok: true };
+    } catch (e) {
+      return { error: e.message };
+    }
   },
   'dialog:read-file': async (_e, { path: filePath, encoding = 'utf8' }) => {
     try {

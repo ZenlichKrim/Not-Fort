@@ -19,6 +19,7 @@ export function openSettings({ store, app, onChange } = {}) {
           <button data-sec="editor">Редактор</button>
           <button data-sec="data">Данные</button>
           <button data-sec="security">Защита</button>
+          <button data-sec="sync">Синхронизация</button>
           <button data-sec="about">О приложении</button>
         </nav>
         <div class="settings-body">
@@ -88,6 +89,10 @@ export function openSettings({ store, app, onChange } = {}) {
             <p class="muted">Создайте зашифрованную резервную копию — она откроется только с вашим паролем.</p>
             <button class="btn" data-act="encrypted-backup">Шифрованная копия…</button>
           </section>
+          <section data-sec="sync" hidden>
+            <p class="muted">Необязательно. Без синхронизации приложение работает полностью локально и офлайн.</p>
+            <div class="sync-mount"></div>
+          </section>
           <section data-sec="about" hidden>
             <div class="about-mark">${icon('note', 28)}</div>
             <h3>Not-Fort <small>${escape(app?.version || '1.0.0')}</small></h3>
@@ -101,6 +106,17 @@ export function openSettings({ store, app, onChange } = {}) {
       </div>`,
     footer: `<button class="btn ghost nf-done">Готово</button>`,
     onMount(modal, api) {
+      const syncRoot = modal.querySelector('.sync-mount');
+      if (syncRoot) {
+        import('./sync-panel.js').then(({ mountSyncPanel }) => {
+          mountSyncPanel(syncRoot, {
+            store,
+            onChange: (_conf, opts) => {
+              if (opts?.reload) api.close(null);
+            }
+          });
+        });
+      }
       modal.querySelectorAll('.settings-nav button').forEach(btn => btn.addEventListener('click', () => {
         modal.querySelectorAll('.settings-nav button').forEach(b => b.classList.toggle('active', b === btn));
         modal.querySelectorAll('.settings-body section').forEach(sec => { sec.hidden = sec.dataset.sec !== btn.dataset.sec; });

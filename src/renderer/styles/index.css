@@ -1044,8 +1044,8 @@ body.dialog-open { overflow: hidden; }
 
 /* settings */
 .settings-dialog { width: min(720px, 100%); height: min(76vh, 640px); }
-.settings-dialog .nf-dialog-body { flex: 1; padding: 0; overflow: hidden; display: flex; }
-.settings-layout { display: flex; flex: 1; min-height: 0; }
+.settings-dialog .nf-dialog-body { flex: 1; min-height: 0; padding: 0; overflow: hidden; display: flex; }
+.settings-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .settings-nav {
   width: 172px;
   border-right: 1px solid var(--border);
@@ -1072,7 +1072,7 @@ body.dialog-open { overflow: hidden; }
 .settings-nav button.active { background: var(--bg-active); color: var(--text); font-weight: 550; }
 .settings-nav button:hover { background: var(--bg-hover); }
 .settings-nav button.active { background: var(--bg-active); color: var(--text); font-weight: 550; }
-.settings-body { flex: 1; overflow-y: auto; padding: 18px 22px 24px; scrollbar-width: thin; }
+.settings-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 24px; scrollbar-width: thin; overscroll-behavior: contain; }
 .settings-body h3 { font-size: 12.5px; margin: 18px 0 8px; color: var(--text); font-weight: 600; }
 .settings-body h3:first-child { margin-top: 0; }
 .seg { display: inline-flex; background: var(--bg-muted); border-radius: 9px; padding: 2.5px; gap: 2px; }
@@ -2347,3 +2347,247 @@ audio.nf-media-el { height: 40px; background: transparent; }
 .nf-boardapp.compact .board-stage { border-radius: var(--r-md); }
 .nf-boardapp.compact .board-hint { display: none; }
 .nf-board-embed .board-stage { flex: none; }
+
+/* ===========================================================================
+   Mobile — phones and small tablets.
+   The desktop layout is a three-column grid; on a phone it becomes a single
+   column with an off-canvas sidebar, a compact titlebar and touch-sized hits.
+   =========================================================================== */
+@media (max-width: 760px) {
+  :root {
+    --titlebar-h: 50px;
+    --sidebar-w: 84vw;
+    --inspector-w: 0px;
+    --page-max: 100%;
+  }
+
+  html, body { overscroll-behavior: none; }
+  body { font-size: 16px; touch-action: manipulation; }
+
+  /* --- titlebar: fewer controls, room for the thumb --- */
+  #titlebar {
+    grid-template-columns: auto 1fr auto;
+    padding-left: 6px;
+    padding-right: 6px;
+    gap: 2px;
+    border-bottom-color: var(--border);
+  }
+  body[data-platform="win32"] #titlebar,
+  body[data-platform="linux"] #titlebar { padding-left: 6px; }
+  #titlebar .icon-btn { width: 38px; height: 38px; border-radius: 10px; }
+  #titlebar .icon-btn svg { width: 20px; height: 20px; }
+  /* Graph and theme live in settings on a phone; keep search + settings. */
+  #btn-graph, #btn-theme, #btn-new-board { display: none; }
+  .tb-crumb { font-size: 13px; padding: 6px 8px; max-width: 46vw; }
+  .tb-crumb-folder, .tb-crumb-sep { display: none; }
+
+  /* --- workspace: one column, sidebar slides over --- */
+  #workspace { grid-template-columns: minmax(0, 1fr) !important; }
+  #inspector { display: none !important; }
+  #sidebar {
+    position: fixed;
+    z-index: 500;
+    top: var(--titlebar-h);
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-w);
+    max-width: 340px;
+    transform: translateX(-102%);
+    transition: transform var(--med);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .08);
+    border-right: 1px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex !important;
+  }
+  body.mobile-nav-open #sidebar {
+    transform: none;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .18);
+  }
+  body.mobile-nav-open { overflow: hidden; }
+  /* Sidebar rows need finger-sized targets. */
+  .note-row { padding: 11px 10px; border-radius: 10px; }
+  .nr-title { font-size: 14.5px; }
+  .nr-preview { font-size: 12.5px; }
+  .nr-more { width: 30px; height: 30px; opacity: 1; transform: none; top: 8px; }
+  .note-row:hover .nr-date { opacity: 1; }
+  .side-link, .chip { font-size: 13.5px; }
+  .chip { padding: 7px 12px; }
+  .folder-row { min-height: 40px; }
+  .side-search input { font-size: 15px; padding: 10px 44px 10px 12px; }
+
+  /* --- note header: title first, actions on their own baseline --- */
+  .note-header {
+    padding: 18px 16px 4px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .note-emoji { font-size: 26px; padding: 2px; }
+  #note-title { font-size: 24px; line-height: 1.2; }
+  .note-sub { margin-top: 6px; font-size: 11.5px; gap: 6px; }
+  .note-actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 0;
+  }
+  .note-actions .icon-btn { width: 36px; height: 36px; }
+
+  /* --- editor: full width, comfortable line length --- */
+  .editor-mount { padding: 6px 16px 120px; }
+  .nf-editor { font-size: 16.5px; line-height: 1.7; }
+  .nf-editor h1 { font-size: 26px; }
+  .nf-editor h2 { font-size: 21px; }
+  .nf-editor h3 { font-size: 18px; }
+  /* Wide blocks scroll sideways instead of squeezing. */
+  .nf-editor .tableWrapper, .nf-editor pre, .nf-editor .nf-board-embed, .nf-editor .nf-draw { max-width: 100%; }
+  .nf-editor .tableWrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* --- boards: toolbar scrolls, canvas gets the rest --- */
+  .nf-boardapp .board-toolbar { gap: 2px; padding: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .nf-boardapp .bt-btn { width: 34px; height: 34px; flex-shrink: 0; }
+  .board-hint { display: none; }
+  .board-props { overflow-x: auto; }
+
+  /* --- dialogs become bottom sheets --- */
+  .nf-overlay {
+    padding: 0;
+    align-items: flex-end;
+    background: rgba(12, 12, 18, .4);
+  }
+  .nf-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88vh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+    animation: sheetIn .26s var(--ease-out);
+  }
+  .settings-dialog { height: 86vh; }
+  .settings-layout { flex-direction: column; }
+  .settings-nav {
+    width: 100%;
+    flex-direction: row;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px;
+    gap: 4px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .settings-nav button { white-space: nowrap; padding: 8px 12px; }
+  .nf-dialog-body { padding: 14px 16px; }
+  .nf-dialog-foot { padding: 12px 16px; }
+  .btn { padding: 9px 15px; font-size: 13.5px; }
+  .nf-input { font-size: 16px; padding: 10px 12px; } /* 16px avoids iOS zoom-on-focus */
+
+  /* --- slash menu: full-width sheet above the keyboard --- */
+  .slash-menu, .nf-slash {
+    max-height: 42vh;
+    border-radius: 12px;
+  }
+  .slash-item { padding: 11px 12px; }
+
+  /* --- toast sits above the home indicator --- */
+  .toast { bottom: max(18px, env(safe-area-inset-bottom)); font-size: 13.5px; padding: 11px 16px; }
+
+  /* --- palette / search: comfortable rows --- */
+  .palette-item, .search-row, .quick-row { padding: 12px 10px; border-radius: 10px; }
+  .emoji-grid { grid-template-columns: repeat(8, 1fr); }
+  .emoji-btn { font-size: 24px; }
+
+  /* --- empty state --- */
+  .empty-state { padding: 24px 20px; }
+  .empty-state h2 { font-size: 19px; }
+  .empty-actions { flex-direction: column; width: 100%; max-width: 300px; }
+  .empty-actions .btn { justify-content: center; }
+  .empty-hints { display: none; }
+
+  /* The document title is drawn in the note header, so drop the duplicated H1
+     at the top of the body — saves a whole screen on a phone. */
+  .nf-editor > h1:first-child { display: none; }
+  /* Switches must not be clipped by the sheet edge. */
+  .switch-row { gap: 12px; }
+  .switch-row input[type="checkbox"] { margin-right: 2px; }
+  .settings-body { padding-left: 16px; padding-right: 16px; }
+  .seg { flex-wrap: wrap; }
+}
+
+@keyframes sheetIn {
+  from { transform: translateY(24px); opacity: .6; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Notch / home-indicator breathing room in standalone mode. */
+@supports (padding: max(0px)) {
+  @media (max-width: 760px) {
+    #titlebar { padding-top: env(safe-area-inset-top); height: calc(var(--titlebar-h) + env(safe-area-inset-top)); }
+    .editor-mount { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+  }
+}
+
+/* Scrim behind the mobile drawer (created only while the drawer is open). */
+.mobile-scrim {
+  position: fixed;
+  inset: var(--titlebar-h) 0 0 0;
+  z-index: 499;
+  background: transparent;
+}
+body.is-mobile #sidebar { display: flex; }
+
+/* --------------------------- sync panel --------------------------- */
+.sync-panel { display: flex; flex-direction: column; gap: 2px; }
+.sync-body { padding-top: 6px; }
+.sync-body h3 { font-size: 12.5px; margin: 18px 0 8px; font-weight: 600; }
+.sync-path {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--bg-subtle); flex-wrap: wrap;
+}
+.sync-path code {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-2);
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sync-token { display: flex; gap: 8px; align-items: center; }
+.sync-token .nf-input { flex: 1; font-family: var(--font-mono); font-size: 12px; }
+.sync-gdrive-state { font-size: 11px; color: var(--text-3); margin-top: 6px; }
+.sync-pass { display: flex; gap: 8px; align-items: center; }
+.sync-pass .nf-input { flex: 1; }
+.sync-pass-state { font-size: 11px; color: var(--text-3); margin-top: 6px; }
+.sync-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+.sync-actions .btn { flex: 0 1 auto; }
+.sync-body { padding-bottom: 8px; }
+.sync-status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-2);
+  padding: 9px 11px; border-radius: 9px; background: var(--bg-subtle);
+}
+.sync-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-3); flex-shrink: 0;
+  transition: background var(--fast);
+}
+.sync-dot[data-state="syncing"] { background: var(--accent); animation: pulse 1.1s var(--ease) infinite; }
+.sync-dot[data-state="idle"] { background: var(--success); }
+.sync-dot[data-state="error"] { background: var(--danger); }
+.sync-dot[data-state="offline"] { background: var(--warning); }
+.sync-meta { font-size: 11px; color: var(--text-3); margin-top: 8px; min-height: 14px; }
+
+/* --------------------------- account card --------------------------- */
+.account-card {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 12px; margin-bottom: 4px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg-subtle);
+}
+.account-card.is-on { border-color: var(--border-strong); background: var(--bg); }
+.ac-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; flex-shrink: 0;
+  background: var(--bg-active); color: var(--text-2);
+  font-size: 14px; font-weight: 600;
+}
+.account-card.is-on .ac-avatar { background: var(--accent-soft); color: var(--accent); }
+.ac-body { flex: 1; min-width: 0; }
+.ac-name { font-size: 13px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; line-height: 1.4; }

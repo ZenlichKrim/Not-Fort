@@ -24,14 +24,29 @@ function copyDir(src, dest) {
 }
 
 function prepareStatic() {
+  // Stale assets from previous builds (old fonts, renamed chunks) would
+  // otherwise ship inside the installer forever.
+  fs.rmSync(outdir, { recursive: true, force: true });
   fs.mkdirSync(outdir, { recursive: true });
 
-  // HTML shell + global styles
+  // HTML shell
   fs.copyFileSync(path.join(root, 'src/renderer/index.html'), path.join(outdir, 'index.html'));
-  copyDir(path.join(root, 'src/renderer/public'), path.join(outdir, 'public'));
 
-  // Fonts are pre-copied to public/fonts so CSS URLs resolve relative to index.html.
+  // Fonts referenced from CSS are hashed into assets/ by esbuild, so neither
+  // public/fonts nor a second unhashed copy is needed in the bundle.
 
+  // Web-only shell pieces: manifest, icons, service worker.
+  const publicDir = path.join(root, 'src/renderer/public');
+  for (const f of ['manifest.webmanifest', 'icon.svg']) {
+    const src = path.join(publicDir, f);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(outdir, f));
+  }
+  const iconsSrc = path.join(publicDir, 'icons');
+  if (fs.existsSync(iconsSrc)) copyDir(iconsSrc, path.join(outdir, 'icons'));
+  if (web) {
+    const sw = path.join(root, 'src/renderer/sw.js');
+    if (fs.existsSync(sw)) fs.copyFileSync(sw, path.join(outdir, 'sw.js'));
+  }
 
   // KaTeX (math + fonts), offline
   const katexCss = path.join(root, 'node_modules/katex/dist/katex.min.css');

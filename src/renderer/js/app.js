@@ -20,6 +20,7 @@ import { defaultBoard } from './lib/store.js';
 import { mountBoardApp } from './board/board-app.js';
 import { formatDate, plural, escapeHtml, countWords, firstLine, uid } from './lib/utils.js';
 import { icon } from './icons.js';
+import { SYNC_DEFAULTS, createAutosync, createFolderProvider, createDriveProvider, markDeleted } from './lib/sync.js';
 import { plainTextFrom } from './lib/utils.js';
 
 export const isWeb = typeof __WEB__ !== 'undefined' && __WEB__;
@@ -99,6 +100,13 @@ async function boot() {
   state.sidebar?.refresh();
   autoGrowTitle();
   setTimeout(autoGrowTitle, 120);
+
+  wireSync();
+
+  // PWA install shortcuts: ./?new=note or ./?new=board
+  const want = params.get('new');
+  if (want === 'note') createNote({ focus: true });
+  else if (want === 'board') createBoard();
 }
 
 function autoGrowTitle() {
@@ -248,16 +256,51 @@ function wireSidebar() {
 }
 
 function restoreSidebarState() {
-  if (state.settings.sidebarCollapsed) document.body.classList.add('sidebar-collapsed');
+  if (state.settings.sidebarCollapsed && !isMobile()) document.body.classList.add('sidebar-collapsed');
+  document.body.classList.toggle('is-mobile', isMobile());
+  window.matchMedia(MOBILE_QUERY).addEventListener?.('change', (e) => {
+    document.body.classList.toggle('is-mobile', e.matches);
+    if (!e.matches) setMobileNav(false);
+  });
   if (!state.settings.inspectorOpen) els.inspector.classList.add('hidden');
   else els.inspector.classList.remove('hidden');
   state.inspector?.showTab('outline');
 }
 
+const MOBILE_QUERY = '(max-width: 760px)';
+const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+
+/** One control, two meanings: collapse the column on desktop, slide a drawer on a phone. */
 function toggleSidebar(force) {
+  if (isMobile()) {
+    const open = force != null ? !force : !document.body.classList.contains('mobile-nav-open');
+    setMobileNav(open);
+    return;
+  }
   const collapsed = force != null ? force : !document.body.classList.contains('sidebar-collapsed');
   document.body.classList.toggle('sidebar-collapsed', collapsed);
   saveSettings({ sidebarCollapsed: collapsed });
+}
+
+function setMobileNav(open) {
+  document.body.classList.toggle('mobile-nav-open', open);
+  document.getElementById('btn-sidebar')?.classList.toggle('active', open);
+  // Drop the scrim when the user taps outside the drawer.
+  let scrim = document.getElementById('mobile-scrim');
+  if (open && !scrim) {
+    scrim = document.createElement('div');
+    scrim.id = 'mobile-scrim';
+    scrim.className = 'mobile-scrim';
+    scrim.addEventListener('click', () => setMobileNav(false));
+    document.body.appendChild(scrim);
+  } else if (!open && scrim) {
+    scrim.remove();
+  }
+}
+
+/** Close the drawer after any navigation so the note is immediately visible. */
+function closeMobileNav() {
+  if (document.body.classList.contains('mobile-nav-open')) setMobileNav(false);
 }
 
 function toggleInspector(force) {
@@ -299,6 +342,7 @@ async function openById(id, { restore = false } = {}) {
   document.body.classList.toggle('is-board', note.kind === 'board');
   updateHistoryHash(id);
 
+  closeMobileNav();
   if (note.kind === 'board') {
     showBoard(note);
     state.sidebar?.renderNotes?.();
@@ -410,6 +454,52 @@ function scheduleSave({ immediate = false } = {}) {
   state.savingTimer = setTimeout(() => flushSave(), immediate ? 0 : 450);
 }
 
+// ---------------------------------------------------------------------------
+// sync (optional; everything stays local when it is off)
+// ---------------------------------------------------------------------------
+function syncConf() {
+  const conf = { ...SYNC_DEFAULTS, ...(state.settings.sync || {}) };
+  return conf;
+}
+
+let autosync = null;
+function wireSync() {
+  autosync = createAutosync(() => {
+    const conf = syncConf();
+    if (!conf.enabled || !conf.passphrase) return null;
+    let provider;
+    if (conf.provider === 'gdrive') {
+      provider = createDriveProvider({
+        getToken: () => conf.token || '',
+        folderId: conf.driveFolderId,
+        fileId: conf.driveFileId
+      });
+    } else {
+      provider = createFolderProvider({ bridge: nb });
+    }
+    return {
+      store: state.store,
+      settings: conf,
+      provider,
+      passphrase: conf.passphrase,
+      onStatus: (st, text) => paintSyncState(st, text)
+    };
+  });
+  // Pull once shortly after launch so a phone edit shows up on the desktop.
+  setTimeout(() => autosync.run(), 1200);
+}
+
+function paintSyncState(st, text) {
+  document.body.dataset.sync = st || 'idle';
+  if (st === 'error') toast(text || 'Синхронизация: ошибка', { kind: 'danger' });
+}
+
+function scheduleSync() {
+  const conf = syncConf();
+  if (!conf.enabled || !conf.passphrase) return;
+  autosync?.schedule(2500);
+}
+
 async function flushSave() {
   clearTimeout(state.savingTimer);
   if (!state.current) return;
@@ -426,6 +516,7 @@ async function flushSave() {
   state.savedAt = Date.now();
   paintSaveState('saved');
   if (state.settings.recordActivity) recordActivity(note);
+  scheduleSync();
 }
 
 function paintSaveState(mode) {
@@ -531,14 +622,17 @@ async function deleteCurrent() {
   });
   if (!ok) return;
   const removed = state.current;
+  markDeleted(removed.id);   // tell other devices this note is gone on purpose
   await state.store.remove(removed.id);
   state.sidebar?.refresh();
+  scheduleSync();
   await openById(newestId());
   toast('Перемещено в корзину', {
     action: {
       label: 'Вернуть',
       run: async () => {
         await state.store.nb?.notes.restore(removed.id);
+        await state.store.init?.();
         state.sidebar?.refresh();
         await openById(removed.id);
       }
@@ -1000,6 +1094,15 @@ async function seedWelcome() {
         { id: 'a2', type: 'arrow', x: 280, y: 324, w: 80, h: 44, points: [[0, 0], [80, 44]], strokeWidth: 1.8, stroke: '#8b93a1', mindFrom: 'm1', mindTo: 'm3' }
       ]
     }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// PWA: offline shell + install shortcuts (?new=note / ?new=board)
+// ---------------------------------------------------------------------------
+if (isWeb && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
 

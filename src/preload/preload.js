@@ -14,6 +14,7 @@ const api = {
     showInFolder: (p) => invoke('app:show-in-folder', p),
     revealAsset: (name) => invoke('app:reveal-asset', name),
     setTheme: (theme) => invoke('app:set-theme', theme),
+    setSyncFolder: (p) => invoke('app:set-sync-folder', p),
     onMenu: (cb) => {
       const listener = (_e, action) => cb(action);
       ipcRenderer.on('menu:' + action, () => cb(action));
@@ -53,7 +54,10 @@ const api = {
     openFile: (opts) => invoke('dialog:open-file', opts),
     saveFile: (opts) => invoke('dialog:save-file', opts),
     saveBinary: (opts) => invoke('dialog:save-binary', opts),
-    readFile: (opts) => invoke('dialog:read-file', opts)
+    readFile: (opts) => invoke('dialog:read-file', opts),
+    syncPickFolder: () => invoke('sync:pick-folder'),
+    syncRead: (opts) => invoke('sync:read', opts),
+    syncWrite: (opts) => invoke('sync:write', opts)
   },
   shell: {
     openExternal: (url) => invoke('shell:open-external', url),

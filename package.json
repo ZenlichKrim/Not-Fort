@@ -1,7 +1,7 @@
 {
   "name": "not-fort",
   "productName": "Not-Fort",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Not-Fort — минималистичный блочный блокнот для заметок, досок, рисунков и сложных задач",
   "author": {
     "name": "ZenlichKrim",
@@ -27,7 +27,7 @@
     "dist:mac": "npm run build:renderer && electron-builder --mac",
     "dist:linux": "npm run build:renderer && electron-builder --linux"
   },
-  "dependencies": {
+  "devDependencies": {
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@tiptap/core": "3.35.2",
@@ -49,17 +49,14 @@
     "@tiptap/pm": "3.35.2",
     "@tiptap/starter-kit": "3.35.2",
     "@tiptap/suggestion": "3.35.2",
-    "katex": "0.19.1",
-    "lowlight": "3.3.0",
-    "lucide": "0.554.0",
-    "marked": "18.4.1",
-    "turndown": "7.2.5"
-  },
-  "devDependencies": {
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
-    "jsdom": "^25.0.1"
+    "jsdom": "^25.0.1",
+    "katex": "0.19.1",
+    "lowlight": "3.3.0",
+    "marked": "18.4.1",
+    "turndown": "7.2.5"
   },
   "build": {
     "appId": "com.zenlichkrim.notfort",
@@ -127,6 +124,11 @@
       "icon": "build/icon.png",
       "synopsis": "Минималистичный блочный блокнот",
       "maintainer": "ZenlichKrim <zenlichkrim@users.noreply.github.com>"
-    }
+    },
+    "asarUnpack": [],
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ]
   }
 }
