@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Not-Fort</string>
+    <string name="title_activity_main">Not-Fort</string>
+    <string name="package_name">com.zenlichkrim.notfort</string>
+    <string name="custom_url_scheme">com.zenlichkrim.notfort</string>
+</resources>

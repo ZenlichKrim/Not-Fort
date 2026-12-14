@@ -82,7 +82,8 @@ const options = {
   logLevel: 'info',
   define: {
     'process.env.NODE_ENV': watch ? '"development"' : '"production"',
-    __WEB__: web ? 'true' : 'false'
+    __WEB__: web ? 'true' : 'false',
+    __VERSION__: JSON.stringify(require('../package.json').version)
   }
 };
 

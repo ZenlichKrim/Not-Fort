@@ -1,7 +1,7 @@
 {
   "name": "not-fort",
   "productName": "Not-Fort",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Not-Fort — минималистичный блочный блокнот для заметок, досок, рисунков и сложных задач",
   "author": {
     "name": "ZenlichKrim",
@@ -28,6 +28,9 @@
     "dist:linux": "npm run build:renderer && electron-builder --linux"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@tiptap/core": "3.35.2",
