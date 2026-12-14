@@ -74,7 +74,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --stacktrace 2>&1 | tee /tmp/gradle.log
+      - name: Diagnose Gradle failure
+        if: failure()
+        run: |
+          grep -nE "FAILURE|error:|Error|missing|Missing|not found|Exception" /tmp/gradle.log | head -12 | cut -c1-300 | while IFS= read -r line; do echo "::error::$line"; done
       - name: Collect APK
         run: |
           mkdir -p out
