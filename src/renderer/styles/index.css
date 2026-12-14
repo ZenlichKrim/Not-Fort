@@ -2591,3 +2591,287 @@ body.is-mobile #sidebar { display: flex; }
 .ac-body { flex: 1; min-width: 0; }
 .ac-name { font-size: 13px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; line-height: 1.4; }
+
+/* ------------------------------------------------------------------------- */
+/* Card — a coloured, editable box inside the note                            */
+/* ------------------------------------------------------------------------- */
+.nf-card {
+  --card-bg: var(--surface-2, #f6f7f8);
+  --card-line: var(--border, #e6e8ea);
+  --card-accent: var(--text-3, #9aa2ab);
+  position: relative;
+  border: 1px solid var(--card-line);
+  border-left: 3px solid var(--card-accent);
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 6px 12px 10px;
+  margin: 10px 0;
+  transition: border-color var(--fast), background var(--fast);
+}
+.nf-card[data-color="blue"]   { --card-bg: #f2f6fd; --card-line: #dbe6f8; --card-accent: #6b9bea; }
+.nf-card[data-color="green"]  { --card-bg: #f2f9f4; --card-line: #dbeade; --card-accent: #5fb07a; }
+.nf-card[data-color="yellow"] { --card-bg: #fdf9ef; --card-line: #f0e6cd; --card-accent: #d3ab4a; }
+.nf-card[data-color="orange"] { --card-bg: #fdf5ef; --card-line: #f2e2d3; --card-accent: #d99055; }
+.nf-card[data-color="red"]    { --card-bg: #fdf3f3; --card-line: #f2dcdc; --card-accent: #d97a7a; }
+.nf-card[data-color="purple"] { --card-bg: #f7f3fc; --card-line: #e7dcf5; --card-accent: #a184d8; }
+.nf-card[data-color="gray"]   { --card-bg: #f5f6f7; --card-line: #e4e6e8; --card-accent: #9aa2ab; }
+html[data-theme="dark"] .nf-card[data-color="blue"]   { --card-bg: #141b26; --card-line: #223047; }
+html[data-theme="dark"] .nf-card[data-color="green"]  { --card-bg: #131d17; --card-line: #22362a; }
+html[data-theme="dark"] .nf-card[data-color="yellow"] { --card-bg: #1f1c13; --card-line: #38311f; }
+html[data-theme="dark"] .nf-card[data-color="orange"] { --card-bg: #1f1912; --card-line: #3a2c1d; }
+html[data-theme="dark"] .nf-card[data-color="red"]    { --card-bg: #1f1414; --card-line: #3a2323; }
+html[data-theme="dark"] .nf-card[data-color="purple"] { --card-bg: #191424; --card-line: #2d2340; }
+html[data-theme="dark"] .nf-card[data-color="gray"]   { --card-bg: #17181a; --card-line: #26282b; }
+
+.nf-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+.nf-card:hover .nf-card-head,
+.nf-card:focus-within .nf-card-head,
+.nf-card.is-empty .nf-card-head { opacity: 1; }
+.nf-card-title {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--card-accent);
+  outline: none;
+  padding: 2px 0;
+}
+.nf-card-title::placeholder { color: var(--card-accent); opacity: .55; font-weight: 500; }
+.nf-card-tools { display: flex; align-items: center; gap: 2px; }
+.nf-card-swatches { display: flex; gap: 3px; margin-right: 4px; }
+.nf-card-swatch {
+  width: 13px; height: 13px; padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.12);
+  background: #eceef0;
+  cursor: pointer;
+  transition: transform var(--fast);
+}
+.nf-card-swatch:hover { transform: scale(1.25); }
+.nf-card-swatch.is-on { box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 3px currentColor; }
+.nf-card-swatch[data-color="default"] { background: #fff; }
+.nf-card-swatch[data-color="blue"]   { background: #6b9bea; }
+.nf-card-swatch[data-color="green"]  { background: #5fb07a; }
+.nf-card-swatch[data-color="yellow"] { background: #d3ab4a; }
+.nf-card-swatch[data-color="orange"] { background: #d99055; }
+.nf-card-swatch[data-color="red"]    { background: #d97a7a; }
+.nf-card-swatch[data-color="purple"] { background: #a184d8; }
+.nf-card-swatch[data-color="gray"]   { background: #9aa2ab; }
+.nf-card-btn {
+  width: 24px; height: 24px; padding: 4px;
+  border: none; background: transparent; border-radius: 6px;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.nf-card-btn svg { width: 15px; height: 15px; display: block; }
+.nf-card-btn:hover { background: rgba(0,0,0,.06); color: var(--text); }
+html[data-theme="dark"] .nf-card-btn:hover { background: rgba(255,255,255,.08); }
+.nf-card-body { min-height: 1.4em; }
+.nf-card-body > .ProseMirror-selectednode { outline: none; }
+.nf-card-body p { margin: 0; }
+.nf-card-body > * + * { margin-top: .5em; }
+
+/* A row of square cards: the "grid of little boxes" layout. */
+.nf-card-row { margin: 12px 0; }
+.nf-card-row-track {
+  display: grid;
+  grid-template-columns: repeat(var(--cards, 3), minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.nf-card-row-track > .nf-card { margin: 0; min-height: 120px; }
+.nf-card-row-track .nf-card-head { opacity: 1; }
+.nf-card-row-track .nf-card-swatches { display: none; }
+
+/* Full-screen card editor */
+.nf-card-focus-overlay { align-items: center; justify-content: center; }
+.nf-card-focus {
+  width: min(1040px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #fff);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,.18);
+}
+.nf-card-focus-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2, #fafbfb);
+}
+.nf-card-focus-title {
+  flex: 1; min-width: 0;
+  border: none; background: transparent; outline: none;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--text);
+  padding: 6px 2px;
+}
+.nf-card-focus-title::placeholder { color: var(--text-3); font-weight: 500; }
+.nf-card-focus-colors { display: flex; gap: 6px; }
+.nf-cf-dot {
+  width: 16px; height: 16px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.12); background: #fff; cursor: pointer;
+}
+.nf-cf-dot.is-on { box-shadow: 0 0 0 2px var(--bg,#fff), 0 0 0 3px var(--text-3); }
+.nf-cf-dot[data-color="blue"] { background: #6b9bea; }
+.nf-cf-dot[data-color="green"] { background: #5fb07a; }
+.nf-cf-dot[data-color="yellow"] { background: #d3ab4a; }
+.nf-cf-dot[data-color="orange"] { background: #d99055; }
+.nf-cf-dot[data-color="red"] { background: #d97a7a; }
+.nf-cf-dot[data-color="purple"] { background: #a184d8; }
+.nf-cf-dot[data-color="gray"] { background: #9aa2ab; }
+.nf-card-focus-pane { display: flex; min-height: 0; flex: 1; }
+.nf-card-focus-editor {
+  flex: 1.2; min-width: 0; overflow: auto;
+  padding: 18px 22px;
+}
+.nf-card-focus-editor[data-color="blue"] { background: #f2f6fd; }
+.nf-card-focus-editor[data-color="green"] { background: #f2f9f4; }
+.nf-card-focus-editor[data-color="yellow"] { background: #fdf9ef; }
+.nf-card-focus-editor[data-color="orange"] { background: #fdf5ef; }
+.nf-card-focus-editor[data-color="red"] { background: #fdf3f3; }
+.nf-card-focus-editor[data-color="purple"] { background: #f7f3fc; }
+.nf-card-focus-editor[data-color="gray"] { background: #f5f6f7; }
+.nf-card-focus-side {
+  flex: .8; min-width: 0;
+  border-left: 1px solid var(--border);
+  background: var(--bg-subtle, #fafafa);
+  padding: 18px 20px;
+  overflow: auto;
+}
+.nf-card-focus-hint {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-3); margin-bottom: 10px;
+}
+.nf-card-focus-preview {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  background: var(--bg, #fff);
+}
+.nf-card-focus-preview[data-color="blue"] { background: #f2f6fd; }
+.nf-card-focus-preview[data-color="green"] { background: #f2f9f4; }
+.nf-card-focus-preview[data-color="yellow"] { background: #fdf9ef; }
+.nf-card-focus-preview[data-color="orange"] { background: #fdf5ef; }
+.nf-card-focus-preview[data-color="red"] { background: #fdf3f3; }
+.nf-card-focus-preview[data-color="purple"] { background: #f7f3fc; }
+.nf-card-focus-preview[data-color="gray"] { background: #f5f6f7; }
+.nf-cfp-title { font-size: 12.5px; font-weight: 600; color: var(--text-3); margin-bottom: 6px; }
+.nf-card-focus-prose { font-size: 15px; line-height: 1.65; }
+
+@media (max-width: 760px) {
+  .nf-card-row-track { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .nf-card-head { opacity: 1; }
+  .nf-card-swatches { display: none; }
+  .nf-card-focus { width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; }
+  .nf-card-focus-side { display: none; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Phone mode (LAN) panel                                                     */
+/* ------------------------------------------------------------------------- */
+.lan-card { display: flex; flex-direction: column; gap: 14px; }
+.lan-row { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.lan-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.lan-hint { font-size: 12.5px; color: var(--text-3); line-height: 1.55; max-width: 46ch; }
+.lan-status { border-top: 1px solid var(--border); padding-top: 12px; }
+.lan-urls { display: flex; flex-direction: column; gap: 6px; }
+.lan-url {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-subtle, #fafafa);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.lan-url code { font-family: var(--mono, ui-monospace, monospace); font-size: 13.5px; flex: 1; }
+.lan-note { margin: 10px 0 0; font-size: 12px; }
+
+/* ------------------------------------------------------------------------- */
+/* Calm pass — fewer frames, quieter chrome                                   */
+/* The note is paper: borders earn their place only where they separate       */
+/* interactive objects (cards, code, tables). Side panels lose their outlines.*/
+/* ------------------------------------------------------------------------- */
+#titlebar { border-bottom-color: color-mix(in srgb, var(--border) 55%, transparent); }
+#sidebar { border-right: none; background: var(--bg); }
+#sidebar::after {
+  content: '';
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(transparent, var(--border) 12%, var(--border) 88%, transparent);
+  opacity: .55;
+  pointer-events: none;
+}
+#inspector { border-left: none; background: var(--bg); }
+#inspector::before {
+  content: '';
+  position: absolute; top: 0; left: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(transparent, var(--border) 12%, var(--border) 88%, transparent);
+  opacity: .55;
+  pointer-events: none;
+}
+#workspace { position: relative; }
+
+/* Selects above the list are hints, not buttons. */
+.side-filter .chip {
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-weight: 500;
+}
+.side-filter .chip:hover { background: var(--bg-hover); color: var(--text-2, var(--text)); }
+.side-filter .chip.active { background: transparent; color: var(--text); font-weight: 600; }
+.side-filter .chip.active::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin: 4px auto -6px;
+  width: 16px;
+  border-radius: 2px;
+  background: var(--accent, #4f7cff);
+}
+
+/* Folder rows: no backgrounds, just quiet text and a caret. */
+.folder-row { background: transparent; }
+.folder-row:hover { background: var(--bg-hover); }
+
+/* The note card itself loses the heavy left bar; a tint is enough. */
+.nf-card {
+  border-left-width: 1px;
+  border-radius: 12px;
+  padding: 8px 14px 12px;
+}
+.nf-card[data-color="default"] { --card-bg: transparent; --card-line: var(--border); }
+.nf-card[data-color="default"]:hover { --card-bg: var(--bg-hover); }
+
+/* Editor chrome that repeats information already on screen. */
+.note-sub .save-state { opacity: .55; }
+.nf-editor > h1:first-child { letter-spacing: -.02em; }
+
+/* Board toolbar: icon strip without a heavy frame. */
+.board-toolbar {
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+}
+.bt-btn { background: transparent; border-color: transparent; }
+.bt-btn:hover { background: var(--bg-hover); }
+.bt-btn.active { background: var(--bg-hover); border-color: transparent; color: var(--text); }
+
+/* Toasts and dialogs: one soft shadow, no outlines. */
+.nf-dialog { border: none; box-shadow: 0 24px 70px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.06); }
+.toast { border: none; box-shadow: 0 10px 30px rgba(0,0,0,.14); }

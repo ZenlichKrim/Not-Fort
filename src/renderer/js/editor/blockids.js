@@ -12,7 +12,7 @@ export const BlockExtension = Extension.create({
   name: 'blockExtension',
   addGlobalAttributes() {
     return [{
-      types: ['paragraph', 'heading', 'bulletList', 'orderedList', 'taskList', 'blockquote', 'codeBlock', 'horizontalRule', 'image', 'draw', 'mermaid', 'callout', 'fileCard', 'media', 'outlineBlock', 'tree', 'boardEmbed', 'bookmark', 'mathBlock', 'table'],
+      types: ['paragraph', 'heading', 'bulletList', 'orderedList', 'taskList', 'blockquote', 'codeBlock', 'horizontalRule', 'image', 'draw', 'mermaid', 'callout', 'fileCard', 'media', 'outlineBlock', 'tree', 'boardEmbed', 'bookmark', 'mathBlock', 'table', 'card'],
       attributes: {
         blockId: {
           default: null,

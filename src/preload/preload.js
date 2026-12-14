@@ -15,6 +15,9 @@ const api = {
     revealAsset: (name) => invoke('app:reveal-asset', name),
     setTheme: (theme) => invoke('app:set-theme', theme),
     setSyncFolder: (p) => invoke('app:set-sync-folder', p),
+    lanStart: () => invoke('lan:start'),
+    lanStop: () => invoke('lan:stop'),
+    lanStatus: () => invoke('lan:status'),
     onMenu: (cb) => {
       const listener = (_e, action) => cb(action);
       ipcRenderer.on('menu:' + action, () => cb(action));

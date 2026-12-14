@@ -1,6 +1,7 @@
 /**
  * Tiptap node/extension definitions custom to Not-Fort.
  */
+import { openCardFocus } from '../ui/card-focus.js';
 import { Node, InputRule } from '@tiptap/core';
 import katex from 'katex';
 import { renderTree } from '../blocks/tree.js';
@@ -629,4 +630,180 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-export const customNodes = [MathInline, MathBlock, Draw, Mermaid, Callout, FileCard, Media, OutlineBlock, TreeBlock, BoardEmbed, WikiLink, Bookmark];
+
+/* ------------------------------------------------------------------ */
+/* CardRow — 2-4 cards side by side, still editable in place.          */
+/* ------------------------------------------------------------------ */
+export const CardRow = Node.create({
+  name: 'cardRow',
+  group: 'block',
+  content: 'card{2,4}',
+  defining: true,
+
+  parseHTML() { return [{ tag: '[data-type="card-row"]' }]; },
+
+  renderHTML() {
+    const el = document.createElement('div');
+    el.setAttribute('data-type', 'card-row');
+    return el;
+  },
+
+  addNodeView() {
+    return ({ node }) => {
+      const dom = document.createElement('div');
+      dom.className = 'nf-card-row';
+      dom.dataset.type = 'card-row';
+      const content = document.createElement('div');
+      content.className = 'nf-card-row-track';
+      // The CSS variable lives on the track (the contentDOM) so the child
+      // count can change without replacing anything.
+      content.style.setProperty('--cards', String(Math.max(2, node.childCount)));
+      dom.append(content);
+      return {
+        dom,
+        contentDOM: content,
+        update: (n) => { content.style.setProperty('--cards', String(Math.max(2, n.childCount))); return true; }
+      };
+    };
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Card — an editable coloured box you can drop into the text and      */
+/* open full-screen to write in. Content is real rich text.            */
+/* ------------------------------------------------------------------ */
+export const CARD_COLORS = ['default', 'blue', 'green', 'yellow', 'orange', 'red', 'purple', 'gray'];
+
+export const Card = Node.create({
+  name: 'card',
+  group: 'block',
+  content: 'block*',
+  defining: true,
+
+  addAttributes() {
+    return {
+      title: { default: '', parseHTML: el => el.getAttribute('data-title') || '' },
+      color: { default: 'default', parseHTML: el => el.getAttribute('data-color') || 'default' }
+    };
+  },
+
+  parseHTML() { return [{ tag: '[data-type="card"]' }]; },
+
+  renderHTML() {
+    const el = document.createElement('div');
+    el.setAttribute('data-type', 'card');
+    return el;
+  },
+
+  addNodeView() {
+    return ({ node, editor, getPos }) => {
+      const dom = document.createElement('section');
+      dom.className = 'nf-card';
+      dom.dataset.type = 'card';
+
+      const head = document.createElement('header');
+      head.className = 'nf-card-head';
+      head.contentEditable = 'false';
+
+      const titleEl = document.createElement('input');
+      titleEl.className = 'nf-card-title';
+      titleEl.type = 'text';
+      titleEl.placeholder = 'Название блока';
+      titleEl.spellcheck = false;
+
+      const tools = document.createElement('div');
+      tools.className = 'nf-card-tools';
+
+      // 8 colour swatches, revealed on hover — no dropdown, no modal.
+      const swatches = document.createElement('div');
+      swatches.className = 'nf-card-swatches';
+      for (const c of CARD_COLORS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nf-card-swatch';
+        b.dataset.color = c;
+        b.title = c === 'default' ? 'Без цвета' : c;
+        b.setAttribute('aria-label', 'Цвет: ' + (c === 'default' ? 'без цвета' : c));
+        swatches.append(b);
+      }
+
+      const expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'nf-card-btn';
+      expand.title = 'Открыть блок целиком';
+      expand.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5V9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15M15 20h3.5a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>';
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'nf-card-btn';
+      remove.title = 'Убрать блок (содержимое станет обычным текстом)';
+      remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+      tools.append(swatches, expand, remove);
+
+      const body = document.createElement('div');
+      body.className = 'nf-card-body';
+
+      head.append(titleEl, tools);
+      dom.append(head, body);
+
+      // Repaint attributes only. Rebuilding the header here would swap the
+      // contentDOM element out from under ProseMirror and blank the card.
+      const paint = (n) => {
+        dom.dataset.color = n.attrs.color || 'default';
+        if (document.activeElement !== titleEl) titleEl.value = n.attrs.title || '';
+        for (const b of swatches.children) b.classList.toggle('is-on', b.dataset.color === (n.attrs.color || 'default'));
+        dom.classList.toggle('is-empty', !n.textContent && !n.attrs.title);
+      };
+
+      titleEl.addEventListener('input', () => {
+        const pos = typeof getPos === 'function' ? getPos() : null;
+        if (pos == null) return;
+        editor.view.dispatch(editor.view.state.tr.setNodeMarkup(pos, undefined, {
+          ...editor.view.state.doc.nodeAt(pos).attrs, title: titleEl.value
+        }));
+      });
+      titleEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); body.focus(); editor.commands.focus(); }
+      });
+
+      swatches.addEventListener('mousedown', (e) => e.preventDefault());
+      swatches.addEventListener('click', (e) => {
+        const b = e.target.closest('.nf-card-swatch');
+        if (!b) return;
+        const pos = typeof getPos === 'function' ? getPos() : null;
+        if (pos == null) return;
+        editor.view.dispatch(editor.view.state.tr.setNodeMarkup(pos, undefined, {
+          ...editor.view.state.doc.nodeAt(pos).attrs, color: b.dataset.color
+        }));
+      });
+
+      expand.addEventListener('mousedown', (e) => e.preventDefault());
+      expand.addEventListener('click', () => {
+        const pos = typeof getPos === 'function' ? getPos() : null;
+        if (pos == null) return;
+        openCardFocus({ editor, pos });
+      });
+
+      remove.addEventListener('mousedown', (e) => e.preventDefault());
+      remove.addEventListener('click', () => {
+        const pos = typeof getPos === 'function' ? getPos() : null;
+        if (pos == null) return;
+        editor.chain().focus().lift('card').run();
+      });
+
+      paint(node);
+      return {
+        dom,
+        contentDOM: body,
+        update: (n) => { paint(n); return true; },
+        // Everything in the header (title, swatches, buttons) belongs to the
+        // card chrome: let the DOM handle it instead of ProseMirror.
+        stopEvent: (e) => head.contains(e.target),
+        ignoreMutation: (m) => head.contains(m.target) || m.target === dom
+      };
+    };
+  }
+});
+
+export const customNodes = [MathInline, MathBlock, Draw, Mermaid, Callout, FileCard, Media, OutlineBlock, TreeBlock, BoardEmbed, WikiLink, Bookmark, Card, CardRow];

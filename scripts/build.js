@@ -67,7 +67,7 @@ const options = {
   },
   bundle: true,
   outdir,
-  format: 'iife',
+  format: 'esm',
   target: ['chrome120'],
   loader: {
     '.svg': 'dataurl',

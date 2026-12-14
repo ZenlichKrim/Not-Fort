@@ -23,6 +23,8 @@ export const ITEMS = [
   { id: 'ordered', title: 'Нумерованный список', hint: 'Нумерация', icon: 'olist', keywords: 'список номер ordered ol', run: (e) => e.chain().focus().toggleOrderedList().run() },
   { id: 'task', title: 'Чек-лист', hint: 'Задачи с галочками', icon: 'checklist', keywords: 'задачи чеклист todo task checkbox', run: (e) => e.chain().focus().toggleTaskList().run() },
   { id: 'toggle', title: 'Сворачиваемый блок', hint: 'Детали под катом', icon: 'chevron-down', keywords: 'toggle details сворачиваемый', run: (e) => e.chain().focus().insertContent({ type: 'callout', attrs: { tone: 'focus' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Заголовок — разверните, чтобы увидеть детали' }] }] }).run() },
+  { id: 'card', title: 'Блок-карточка', hint: 'Квадратик с цветом, в который можно писать', icon: 'square', keywords: 'карточка блок квадрат card box плитка', run: (e) => insertCard(e) },
+  { id: 'grid', title: 'Ряд карточек', hint: 'Три квадратика в строку', icon: 'grid', keywords: 'ряд сетка карточки grid columns колонки', run: (e) => insertCardRow(e) },
   { id: 'quote', title: 'Цитата', hint: 'Выделенная мысль', icon: 'quote', keywords: 'цитата quote blockquote', run: (e) => e.chain().focus().toggleBlockquote().run() },
   { id: 'divider', title: 'Разделитель', hint: 'Горизонтальная линия', icon: 'line', keywords: 'линия разделитель hr divider', run: (e) => e.chain().focus().setHorizontalRule().run() },
   { id: 'draw', title: 'Рисунок', hint: 'Нарисуйте схему или заметку', icon: 'pen', keywords: 'рисунок холст скетч draw sketch canvas', run: (e) => insertDrawing(e) },
@@ -41,6 +43,25 @@ export const ITEMS = [
   { id: 'link', title: 'Ссылка', hint: 'Браузерная закладка', icon: 'link', keywords: 'ссылка link url bookmark', run: (e) => import('../ui/bookmark-dialog.js').then(m => m.openBookmarkDialog(e)) },
   { id: 'wiki', title: 'Ссылка на заметку', hint: '[[Заметка]]', icon: 'network', keywords: 'wiki ссылка заметка link note', run: (e) => e.chain().focus().insertContent('[[ ]]<Esc>').run() }
 ];
+
+function insertCard(e, { title = '', color = 'default', text = '' } = {}) {
+  return e.chain().focus().insertContent({
+    type: 'card',
+    attrs: { title, color },
+    content: [{ type: 'paragraph', content: text ? [{ type: 'text', text }] : [] }]
+  }).run();
+}
+
+/** Three side-by-side cards, so a row of squares is one keystroke away. */
+function insertCardRow(e) {
+  const colors = ['blue', 'green', 'yellow'];
+  const cards = colors.map((color, i) => ({
+    type: 'card',
+    attrs: { title: ['Первое', 'Второе', 'Третье'][i], color },
+    content: [{ type: 'paragraph' }]
+  }));
+  return e.chain().focus().insertContent([{ type: 'cardRow', content: cards }, { type: 'paragraph' }]).run();
+}
 
 export const SlashCommand = Extension.create({
   name: 'slashCommand',

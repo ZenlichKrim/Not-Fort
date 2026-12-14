@@ -561,8 +561,15 @@ function folderLabel(id) {
 }
 
 async function newestId() {
-  const sorted = [...state.store.notes].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  return sorted[0]?.id || null;
+  const byDate = [...state.store.notes].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  // Opening onto a board is disorienting on a phone (and boards are a
+  // desktop-shaped tool), so prefer the newest note when one exists.
+  const isPhone = window.matchMedia?.('(max-width: 760px)')?.matches;
+  if (isPhone) {
+    const note = byDate.find(n => n.kind !== 'board');
+    if (note) return note.id;
+  }
+  return byDate[0]?.id || null;
 }
 
 // ---------------------------------------------------------------------------
