@@ -57,7 +57,12 @@ async function boot() {
   boot.done = true;
   cacheEls();
   await applyTheme(state.settings.theme, false);
-  state.appInfo = nb ? await nb.app.info() : { version: '1.0.0 (web)', platform: 'web', dataPath: 'localStorage', isWeb: true };
+  state.appInfo = nb ? await nb.app.info() : {
+    version: (typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'dev') + ' (web)',
+    platform: /android/i.test(navigator.userAgent) ? 'android' : 'web',
+    dataPath: 'localStorage',
+    isWeb: true
+  };
   document.body.dataset.platform = state.appInfo.platform || 'web';
   if (state.appInfo.platform === 'win32') document.body.classList.add('is-win');
   if (state.appInfo.platform === 'darwin') document.body.classList.add('is-mac');

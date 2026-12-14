@@ -1,0 +1,12 @@
+{
+  "appId": "com.zenlichkrim.notfort",
+  "appName": "Not-Fort",
+  "webDir": "src/renderer-dist",
+  "backgroundColor": "#fbf9f6",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
