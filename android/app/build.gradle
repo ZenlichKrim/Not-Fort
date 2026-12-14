@@ -46,7 +46,7 @@ android {
             // The app is a WebView shell — nothing to shrink, and minification
             // only risks breaking the Capacitor bridge.
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
     }
