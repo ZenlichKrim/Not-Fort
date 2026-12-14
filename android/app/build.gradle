@@ -7,13 +7,19 @@ def notfortVersionCode = (notfortVersionParts[0] as Integer) * 10000 +
         (notfortVersionParts[1] as Integer) * 100 +
         ((notfortVersionParts[2] ?: '0').split(/[^0-9]/)[0] as Integer)
 
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
 android {
     namespace = "com.zenlichkrim.notfort"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.zenlichkrim.notfort"
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode notfortVersionCode
         versionName notfortVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -37,16 +43,12 @@ android {
     }
     buildTypes {
         release {
+            // The app is a WebView shell — nothing to shrink, and minification
+            // only risks breaking the Capacitor bridge.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
-    }
-}
-
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
@@ -59,7 +61,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'
