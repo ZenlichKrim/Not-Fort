@@ -19,6 +19,7 @@ export function openSettings({ store, app, onChange } = {}) {
           <button data-sec="editor">Редактор</button>
           <button data-sec="data">Данные</button>
           <button data-sec="security">Защита</button>
+          <button data-sec="phone">Телефон</button>
           <button data-sec="sync">Синхронизация</button>
           <button data-sec="about">О приложении</button>
         </nav>
@@ -89,6 +90,10 @@ export function openSettings({ store, app, onChange } = {}) {
             <p class="muted">Создайте зашифрованную резервную копию — она откроется только с вашим паролем.</p>
             <button class="btn" data-act="encrypted-backup">Шифрованная копия…</button>
           </section>
+          <section data-sec="phone" hidden>
+            <p class="muted">Откройте эту же сборку на телефоне по адресу ниже — без установки и интернета: телефон и компьютер должны быть в одной Wi-Fi сети.</p>
+            <div class="lan-mount"></div>
+          </section>
           <section data-sec="sync" hidden>
             <p class="muted">Необязательно. Без синхронизации приложение работает полностью локально и офлайн.</p>
             <div class="sync-mount"></div>
@@ -106,6 +111,8 @@ export function openSettings({ store, app, onChange } = {}) {
       </div>`,
     footer: `<button class="btn ghost nf-done">Готово</button>`,
     onMount(modal, api) {
+      const lanRoot = modal.querySelector('.lan-mount');
+      if (lanRoot) import('./lan-panel.js').then(m => m.mountLanPanel(lanRoot, { toast })).catch(() => {});
       const syncRoot = modal.querySelector('.sync-mount');
       if (syncRoot) {
         import('./sync-panel.js').then(({ mountSyncPanel }) => {

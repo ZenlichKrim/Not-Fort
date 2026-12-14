@@ -62,8 +62,11 @@ test('renderer boots and core flows work', { skip: skip && 'jsdom or built bundl
   window.localStorage.clear();
 
   // Execute the production bundle in the page context.
+  // The bundle is an ES module (dynamic imports must stay native), so eval it
+  // as one: `window.eval` would treat it as a classic script and choke on the
+  // first `export`.
   const code = fs.readFileSync(path.join(root, 'src/renderer-dist/app.js'), 'utf8');
-  dom.window.eval(code);
+  await runModule(dom.window, code);
 
   // The app boots on DOMContentLoaded; jsdom fires it right after parsing, and
   // boot() is idempotent, so a manual dispatch is harmless.
@@ -161,3 +164,17 @@ test('renderer boots and core flows work', { skip: skip && 'jsdom or built bundl
 
   assert.deepEqual(errors, [], 'no uncaught errors during interactions');
 });
+
+/**
+ * Evaluate an ES module inside jsdom. Node's vm can compile a SourceTextModule
+ * only with --experimental-vm-modules, so strip the export statement (the app
+ * has no exports of its own — they are all internal) and evaluate the rest.
+ */
+async function runModule(win, code) {
+  // esbuild appends one `export{a as b,...};` line at the very end. Drop it —
+  // nothing outside the bundle consumes those bindings.
+  const stripped = code
+    .replace(/export\s*\{[^}]*\}\s*;?\s*$/m, '')
+    .replace(/^\s*export\s+default\s+/gm, 'void ');
+  win.eval(stripped);
+}

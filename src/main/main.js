@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
+const lan = require('./lan.js');
 
 const APP_NAME = 'Not-Fort';
 const isLinux = process.platform === 'linux';
@@ -399,6 +400,16 @@ const handlers = {
     if (Notification.isSupported()) new Notification({ title, body, silent: false }).show();
     return true;
   },
+  // ---------- phone mode (LAN) ----------
+  'lan:start': async () => {
+    const root = path.join(__dirname, '..', 'renderer-dist');
+    const res = await lan.start(root, 7373);
+    saveLanSetting(true);
+    return res;
+  },
+  'lan:stop': async () => { saveLanSetting(false); return lan.stop(); },
+  'lan:status': () => ({ ...lan.status(), enabled: !!readAppSettings().lanEnabled }),
+
   'window:lock-now': () => { mainWindow?.webContents.send('menu:lock-window'); },
 
   // Printing / PDF -----------------------------------------------------------
@@ -700,6 +711,23 @@ function registerAssetProtocol() {
   });
 }
 
+// ---------- small settings helpers (phone mode) ----------
+function settingsFile() {
+  return path.join(app.getPath('userData'), 'workspace', 'app.json');
+}
+function readAppSettings() {
+  try { return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) || {}; } catch { return {}; }
+}
+function saveLanSetting(on) {
+  try {
+    const f = settingsFile();
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    const data = readAppSettings();
+    data.lanEnabled = !!on;
+    fs.writeFileSync(f, JSON.stringify(data, null, 2), 'utf8');
+  } catch (e) { console.warn('[lan] settings', e); }
+}
+
 // ---------- lifecycle ----------
 app.on('second-instance', () => {
   if (mainWindow) {
@@ -713,10 +741,17 @@ app.whenReady().then(() => {
   registerAssetProtocol();
   buildMenu();
   createMainWindow();
+  // Phone mode survives restarts: if it was on when the app closed, bring it
+  // back up so the printed address keeps working.
+  if (readAppSettings().lanEnabled) {
+    lan.start(path.join(__dirname, '..', 'renderer-dist'), 7373).catch((e) => console.warn('[lan] restore', e));
+  }
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
   });
 });
+
+app.on('before-quit', () => { lan.stop(); });
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
