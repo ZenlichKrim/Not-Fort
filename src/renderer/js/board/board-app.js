@@ -152,7 +152,13 @@ export function mountBoardApp(host, {
   }
 
   // ---------- rendering ----------
+  let pendingFirstPaint = false;
   let render = function () {
+    // A zero-sized stage means the host was not laid out yet (a board opened
+    // right after mount, or inside a hidden pane). Drawing now would bake a
+    // 0x0 viewBox into the SVG and the board would look empty forever, so wait
+    // for the first real size and draw then.
+    if (!stage.clientWidth || !stage.clientHeight) { pendingFirstPaint = true; return; }
     drawBackground();
     const { x, y, zoom } = state.view;
     svg.setAttribute('viewBox', `0 0 ${stage.clientWidth} ${stage.clientHeight}`);
@@ -444,6 +450,33 @@ export function mountBoardApp(host, {
     drawing = { el, start };
     render();
   }
+
+  // Redraw as soon as the stage has real dimensions (ResizeObserver is not
+  // available in every webview, so fall back to a couple of rAF ticks).
+  function whenSized(fn) {
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        if (stage.clientWidth && stage.clientHeight) { ro.disconnect(); fn(); }
+      });
+      ro.observe(stage);
+      // In case the observer never fires (already sized), do it next frame.
+      requestAnimationFrame(() => {
+        if (stage.clientWidth && stage.clientHeight) { ro.disconnect(); fn(); }
+      });
+      return;
+    }
+    let tries = 0;
+    const tick = () => {
+      if (stage.clientWidth && stage.clientHeight) return fn();
+      if (tries++ < 60) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  whenSized(() => {
+    render();
+    fitIfEmpty();
+  });
 
   stage.addEventListener('pointermove', (e) => {
     if (pan) {

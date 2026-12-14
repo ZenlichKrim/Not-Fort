@@ -74,20 +74,21 @@
 
 /* --------------------------- LIGHT --------------------------- */
 html[data-theme="light"] {
-  --bg: #ffffff;
-  --bg-subtle: #fafafb;
-  --bg-muted: #f3f3f5;
-  --bg-hover: rgba(17, 17, 26, .04);
-  --bg-active: rgba(17, 17, 26, .065);
-  --surface: #ffffff;
-  --surface-2: #fcfcfd;
-  --border: rgba(17, 17, 30, .07);
-  --border-strong: rgba(17, 17, 30, .12);
-  --text: #1a1b1f;
-  --text-2: #575962;
-  --text-3: #8f919a;
-  --accent: #2f5fe0;
-  --accent-soft: rgba(47, 95, 224, .10);
+  /* Warm paper, not cold white: the room light of a desk lamp. */
+  --bg: #fbf9f6;
+  --bg-subtle: #f7f4ef;
+  --bg-muted: #efeae2;
+  --bg-hover: rgba(60, 46, 30, .055);
+  --bg-active: rgba(60, 46, 30, .09);
+  --surface: #fffdfa;
+  --surface-2: #fdfaf5;
+  --border: rgba(60, 46, 30, .10);
+  --border-strong: rgba(60, 46, 30, .17);
+  --text: #221f1a;
+  --text-2: #5d5749;
+  --text-3: #948b7c;
+  --accent: #b4622f;
+  --accent-soft: rgba(180, 98, 47, .11);
   --accent-text: #ffffff;
   --danger: #d9453f;
   --danger-soft: rgba(217, 69, 63, .1);
@@ -107,20 +108,20 @@ html[data-theme="light"] {
 
 /* --------------------------- DARK --------------------------- */
 html[data-theme="dark"] {
-  --bg: #0e0f11;
-  --bg-subtle: #131417;
-  --bg-muted: #181a1e;
-  --bg-hover: rgba(255, 255, 255, .055);
-  --bg-active: rgba(255, 255, 255, .09);
-  --surface: #16171a;
-  --surface-2: #1b1d21;
-  --border: rgba(255, 255, 255, .075);
-  --border-strong: rgba(255, 255, 255, .14);
-  --text: #e7e8ec;
-  --text-2: #a3a6b0;
-  --text-3: #70737c;
-  --accent: #7ea2ff;
-  --accent-soft: rgba(126, 162, 255, .13);
+  --bg: #14120f;
+  --bg-subtle: #191713;
+  --bg-muted: #201d18;
+  --bg-hover: rgba(255, 245, 230, .06);
+  --bg-active: rgba(255, 245, 230, .10);
+  --surface: #1b1814;
+  --surface-2: #211e19;
+  --border: rgba(255, 245, 230, .09);
+  --border-strong: rgba(255, 245, 230, .17);
+  --text: #f0eae0;
+  --text-2: #b0a897;
+  --text-3: #7c7466;
+  --accent: #e8a06a;
+  --accent-soft: rgba(232, 160, 106, .14);
   --accent-text: #0d1220;
   --danger: #ff6b64;
   --danger-soft: rgba(255, 107, 100, .12);
@@ -533,12 +534,6 @@ body[data-platform="win32"] #titlebar, body[data-platform="linux"] #titlebar { p
   to { opacity: 1; transform: none; }
 }
 .note-header {
-  padding: 26px 0 8px;
-  max-width: var(--page-max);
-  width: 100%;
-  margin: 0 auto;
-  padding-left: 32px;
-  padding-right: 32px;
   display: flex;
   gap: 14px;
   align-items: flex-start;
@@ -610,13 +605,47 @@ body[data-platform="win32"] #titlebar, body[data-platform="linux"] #titlebar { p
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover { background-clip: content-box; }
+/* The paper: one continuous sheet that holds the title and the text. It is
+   wider than the text column itself, which is what stops the writing area
+   from feeling like a thin strip in the middle of an empty screen. */
+.paper {
+  width: calc(min(var(--page-max), 100% - 80px) + 190px);
+  max-width: calc(100% - 48px);
+  box-sizing: border-box;
+  min-height: calc(100% - 32px);
+  margin: 16px auto 28px;
+  padding: 10px 0 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(60, 46, 30, .04),
+    0 12px 32px -18px rgba(60, 46, 30, .22);
+  transition: box-shadow var(--med), background var(--med);
+}
+html[data-theme="dark"] .paper {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, .3),
+    0 18px 44px -22px rgba(0, 0, 0, .65);
+}
+.paper:focus-within { box-shadow:
+    0 1px 2px rgba(60, 46, 30, .05),
+    0 14px 38px -18px rgba(60, 46, 30, .26); }
+
+.note-header {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 18px 40px 10px;
+}
 .editor-mount {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 4px 32px 140px;
+  padding: 4px 40px 90px;
 }
-html[data-width="wide"] { --page-max: 920px; }
-html[data-width="narrow"] { --page-max: 620px; }
+html[data-page="wide"] { --page-max: 980px; }
+html[data-page="narrow"] { --page-max: 640px; }
+html[data-width="wide"] { --page-max: 940px; }
+html[data-width="narrow"] { --page-max: 660px; }
 html[data-size="compact"] { --editor-font: 14.5px; }
 html[data-size="normal"] { --editor-font: 16px; }
 html[data-size="large"] { --editor-font: 17.5px; }
@@ -1331,7 +1360,7 @@ body.dialog-open { overflow: hidden; }
 
 .nf-editor, .nf-editor * { box-sizing: border-box; }
 .nf-editor {
-  outline: none;
+  outline: none !important;
   font-size: var(--editor-font, 16px);
   line-height: 1.68;
   color: var(--text);
@@ -2263,7 +2292,14 @@ audio.nf-media-el { height: 40px; background: transparent; }
   padding: 24px;
 }
 .board-bg, .board-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.board-svg { touch-action: none; }
+/* The dotted sheet is painted onto a canvas; the shapes live in the SVG.
+   Without explicit levels the canvas can paint over the scene and the board
+   looks empty even though every element is in the DOM. */
+.board-bg { z-index: 0; }
+.board-svg { z-index: 1; touch-action: none; }
+.board-live { z-index: 3; }
+.board-hint { z-index: 4; }
+.board-edit { z-index: 5; }
 .board-svg .el { cursor: pointer; }
 .board-svg .el.text, .board-svg .el.card, .board-svg .el.frame { cursor: move; }
 .board-svg text { user-select: none; fill: var(--text); }
@@ -2505,7 +2541,6 @@ audio.nf-media-el { height: 40px; background: transparent; }
 
   /* The document title is drawn in the note header, so drop the duplicated H1
      at the top of the body — saves a whole screen on a phone. */
-  .nf-editor > h1:first-child { display: none; }
   /* Switches must not be clipped by the sheet edge. */
   .switch-row { gap: 12px; }
   .switch-row input[type="checkbox"] { margin-right: 2px; }
@@ -2875,3 +2910,175 @@ html[data-theme="dark"] .nf-card-btn:hover { background: rgba(255,255,255,.08); 
 /* Toasts and dialogs: one soft shadow, no outlines. */
 .nf-dialog { border: none; box-shadow: 0 24px 70px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.06); }
 .toast { border: none; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+
+/* ------------------------------------------------------------------------- */
+/* Warm chrome: icons with soft fills, motion on everything that responds     */
+/* ------------------------------------------------------------------------- */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background var(--fast),
+    color var(--fast),
+    transform var(--fast),
+    box-shadow var(--fast);
+}
+.icon-btn svg { transition: transform var(--med) var(--ease-out), stroke-width var(--fast); }
+.icon-btn:hover {
+  background: var(--bg-active);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.icon-btn:hover svg { transform: scale(1.08); }
+.icon-btn:active { transform: translateY(0) scale(.94); }
+.icon-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+/* Title bar icons sit on a warm strip and lift on hover. */
+#titlebar .icon-btn { color: var(--text-3); }
+#titlebar .icon-btn:hover { color: var(--text); background: var(--bg-active); }
+
+/* Sidebar rows breathe and respond. */
+.note-row {
+  transition: background var(--fast), transform var(--fast), box-shadow var(--fast);
+}
+.note-row:hover { transform: translateX(2px); }
+.note-row.active {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.note-row.active .nr-title { color: var(--text); font-weight: 600; }
+
+.side-link, .folder-row, .chip {
+  transition: background var(--fast), color var(--fast), transform var(--fast);
+}
+.side-link:hover, .folder-row:hover { color: var(--text); }
+.side-link:active, .folder-row:active { transform: scale(.985); }
+
+/* Buttons get a soft lift and a real press. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  transition:
+    background var(--fast),
+    border-color var(--fast),
+    color var(--fast),
+    transform var(--fast),
+    box-shadow var(--fast);
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn:active { transform: translateY(0) scale(.98); box-shadow: none; }
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(120, 60, 20, .22);
+}
+html[data-theme="dark"] .btn.primary { color: #221708; }
+.btn.primary:hover { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Segmented controls slide their highlight instead of blinking. */
+.seg {
+  background: var(--bg-muted);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  border-radius: 8px;
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast);
+}
+.seg button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(60, 46, 30, .12);
+}
+
+/* Editor content settles in gently when a note opens. */
+.nf-editor > * {
+  animation: blockIn .32s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+@keyframes blockIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-editor > *, .icon-btn svg, .btn, .note-row { animation: none !important; transition: none !important; }
+}
+
+/* Selection feels like a marker, not a system highlight. */
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* Focus ring: warm, never the default blue slab. */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* A page is not a form field: the caret is the focus indicator. */
+.ProseMirror:focus,
+.ProseMirror:focus-visible,
+.ProseMirror-focused { outline: none !important; }
+
+/* The caret itself: a warm bar that is easy to find. */
+.nf-editor { caret-color: var(--accent); }
+
+/* Dialogs arrive with weight, not a flash. */
+.nf-overlay { animation: fadeIn .18s var(--ease) both; }
+.nf-dialog { animation: dialogIn .26s var(--ease-out) both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialogIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.toast { animation: toastIn .28s var(--ease-out) both; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The note title is editable in the header; a first H1 that repeats it is
+   hidden so the page does not open with the same line twice. */
+.nf-editor > h1.nf-h1-dupe { display: none; }
+
+/* ------------------------------------------------------------------------- */
+/* Board sizing bug: the canvas could collapse to 0×0 and the board looked   */
+/* like an empty dotted page. Board view is a flex column, so its children    */
+/* must be told to grow, and the engine itself must fill that height.         */
+/* ------------------------------------------------------------------------- */
+#board-view > #board-canvas { flex: 1; min-height: 0; }
+/* The engine puts its class on the host element itself (#board-canvas). */
+#board-canvas.nf-boardapp { display: flex; flex-direction: column; }
+#board-canvas .board-stage { flex: 1 1 auto; }
+
+/* ------------------------------------------------------------------------- */
+/* Phone: the sheet should breathe, not shout. Smaller title and type, the    */
+/* header actions on their own row, and comfortable page margins.             */
+/* ------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .paper {
+    width: calc(100% - 20px);
+    margin: 8px auto 16px;
+    padding-bottom: 24px;
+    border-radius: 14px;
+  }
+  .note-header { padding: 14px 18px 6px; flex-wrap: wrap; }
+  #note-title { font-size: 22px; line-height: 1.22; }
+  .note-sub { font-size: 12px; gap: 10px; }
+  .editor-mount { padding: 2px 18px 70px; }
+  .nf-editor { --editor-font: 15px; line-height: 1.62; }
+  .nf-editor h1 { font-size: 21px; }
+  .nf-editor h2 { font-size: 18px; }
+  .nf-editor h3 { font-size: 16px; }
+  /* header actions: keep them on one line under the title, not floating away */
+  .note-header .nh-actions, .note-header .note-actions { margin-left: auto; }
+}

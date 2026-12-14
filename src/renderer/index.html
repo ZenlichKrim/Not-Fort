@@ -91,29 +91,33 @@
           </div>
         </div>
         <div id="note-view" class="note-view hidden">
-          <div class="note-header">
-            <div class="note-emoji" id="note-emoji" title="Сменить иконку">📝</div>
-            <div class="note-meta">
-              <input id="note-title" type="text" placeholder="Без названия" spellcheck="false" />
-              <div class="note-sub">
-                <span id="note-date"></span>
-                <span class="dot">·</span>
-                <span id="note-words"></span>
-                <span class="save-state" id="save-state">Сохранено</span>
-              </div>
-            </div>
-            <div class="note-actions">
-              <button class="icon-btn" id="btn-note-pin" title="Закрепить">☆</button>
-              <button class="icon-btn" id="btn-note-export" title="Экспорт (Markdown/HTML/PDF)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              </button>
-              <button class="icon-btn" id="btn-note-more" title="Ещё…">
-                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-              </button>
-            </div>
-          </div>
           <div id="editor-scroll" class="editor-scroll">
-            <div id="editor-mount" class="editor-mount"></div>
+            <div class="paper">
+              <div class="note-header">
+                <div class="note-emoji" id="note-emoji" title="Сменить иконку">📝</div>
+                <div class="note-meta">
+                  <input id="note-title" type="text" placeholder="Без названия" spellcheck="false" />
+                  <div class="note-sub">
+                    <span id="note-date"></span>
+                    <span class="dot">·</span>
+                    <span id="note-words"></span>
+                    <span class="save-state" id="save-state">Сохранено</span>
+                  </div>
+                </div>
+                <div class="note-actions">
+                  <button class="icon-btn" id="btn-note-pin" title="Закрепить">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>
+                  </button>
+                  <button class="icon-btn" id="btn-note-export" title="Экспорт (Markdown/HTML/PDF)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  </button>
+                  <button class="icon-btn" id="btn-note-more" title="Ещё…">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="editor-mount" class="editor-mount"></div>
+            </div>
           </div>
           <div id="bubble-layer"></div>
         </div>

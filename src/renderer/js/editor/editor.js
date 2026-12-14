@@ -26,6 +26,7 @@ import { WikiAutocomplete } from './wikilinks.js';
 import { SmartKeys } from './keymap.js';
 import { LiveCalc } from './calc-decorations.js';
 import { BlockExtension } from './blockids.js';
+import { TitleDupe } from './title-dupe.js';
 import { Extension } from '@tiptap/core';
 import { lowlight } from '../blocks/codeblock.js';
 import { codeBlockToolbar } from '../blocks/codeblock.js';
@@ -84,6 +85,7 @@ export function createEditor({ mount, content, storage }) {
       WikiAutocomplete.configure({ getStore: () => storage?.store }),
       SmartKeys,
       BlockExtension,
+      TitleDupe.configure({ getTitle: () => storage?.getTitle?.() || '' }),
       LiveCalc
     ],
     editorProps: {

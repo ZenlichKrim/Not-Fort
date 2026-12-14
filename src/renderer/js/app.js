@@ -149,6 +149,8 @@ function wireChrome() {
     els.title.style.height = els.title.scrollHeight + 'px';
     state.titlebar?.setCrumb(els.title.value || 'Без названия', folderLabel(state.current.folderId));
     autoGrowTitle();
+    // The deco plugin reads state.current.title; nudge it to redraw now.
+    try { state.editor?.view.dispatch(state.editor.state.tr.setMeta('titleDupe', 'refresh')); } catch {}
     scheduleSave();
     updateMetaLine();
   });
@@ -405,6 +407,7 @@ function mountEditor(doc) {
     toast: (m) => toast(m),
     jumpToHeading: (title) => jumpToHeading(title),
     openWiki: (title) => openWiki(title),
+    getTitle: () => state.current?.title || '',
     onChange: () => {
       onChangeEditor();
     },
