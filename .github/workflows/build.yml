@@ -62,10 +62,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: android-actions/setup-android@v4
-      - name: Install Android SDK packages
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37"
+        with:
+          packages: 'platform-tools platforms;android-37'
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
